@@ -1,0 +1,12 @@
+[Unit]
+Description=Hue motion sensor display controller
+After=network.target
+
+[Service]
+ExecStart=/home/pi/hue_motion/hue_motion
+WorkingDirectory=/home/pi/hue_motion
+Restart=on-failure
+User=pi
+
+[Install]
+WantedBy=multi-user.target
