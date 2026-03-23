@@ -65,5 +65,3 @@ sudo cp hue_motion.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now hue_motion
 ```
-
-Note: the included service file references a Python script — update the `ExecStart` path to point to the compiled binary instead.
