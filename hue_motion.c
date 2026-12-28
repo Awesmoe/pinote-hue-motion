@@ -11,6 +11,7 @@
 #define API_KEY         "changeme"
 #define SENSOR_ID       "12341234-1234-abcd-abcd-12341234abcd"
 #define TIMEOUT_SECS    120
+#define DISPLAY_URL     "http://localhost:5000/display"   /* PiNote server */
 #define CONFIG_FILE     "config.json"
 #define MAX_WINDOWS     3
 
@@ -104,9 +105,18 @@ static int is_active_now(void) {
 static int display_on = 0;
 
 static void set_display(int on) {
-    char cmd[64];
-    snprintf(cmd, sizeof(cmd), "vcgencmd display_power %d", on);
-    system(cmd);
+    char cmd[160];
+    snprintf(cmd, sizeof(cmd),
+             "curl -sf -o /dev/null --max-time 5 -X POST " DISPLAY_URL "/%s",
+             on ? "on" : "off");
+
+    if (system(cmd) != 0) {
+        /* keep the old state, so the next motion tries again */
+        printf("Display %s failed, is PiNote running?\n", on ? "on" : "off");
+        fflush(stdout);
+        return;
+    }
+
     display_on = on;
     printf("Display %s\n", on ? "on" : "off");
     fflush(stdout);
